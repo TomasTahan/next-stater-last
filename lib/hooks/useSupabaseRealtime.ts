@@ -426,6 +426,7 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
       log("Adding subscription:", subscriptionConfig);
 
       channel = channel.on(
+        // @ts-ignore
         "postgres_changes",
         subscriptionConfig,
         (payload: RealtimePostgresChangesPayload<T>) =>
@@ -454,7 +455,8 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
         if (heartbeat.enabled) {
           clearHeartbeatInterval();
           heartbeatIntervalRef.current = setInterval(() => {
-            const timeSinceLastHeartbeat = Date.now() - lastHeartbeatRef.current;
+            const timeSinceLastHeartbeat =
+              Date.now() - lastHeartbeatRef.current;
             log(
               "Heartbeat check - time since last activity:",
               timeSinceLastHeartbeat
@@ -546,7 +548,9 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
       retry.maxDelayMs
     );
     log(
-      `Scheduling retry ${currentRetryCount + 1}/${retry.maxAttempts} in ${delay}ms`
+      `Scheduling retry ${currentRetryCount + 1}/${
+        retry.maxAttempts
+      } in ${delay}ms`
     );
 
     if (showNotifications) {

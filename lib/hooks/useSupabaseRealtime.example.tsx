@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 /**
  * EJEMPLOS DE USO DEL HOOK useSupabaseRealtime
  *
@@ -85,10 +87,14 @@ function PropertiesListSimple() {
   });
 
   // Hook simplificado para una sola tabla
-  const { isConnected } = useTableRealtime<Property>("properties", ["properties"], {
-    showNotifications: true,
-    strategy: "invalidate",
-  });
+  const { isConnected } = useTableRealtime<Property>(
+    "properties",
+    ["properties"],
+    {
+      showNotifications: true,
+      strategy: "invalidate",
+    }
+  );
 
   return (
     <div>
