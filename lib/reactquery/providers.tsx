@@ -4,6 +4,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getQueryClient } from "@/lib/reactquery/get-query-client";
 import { QueryErrorBoundary } from "@/lib/reactquery/error-boundary";
+import { ThemeProvider } from "@/components/theme-provider";
 import * as React from "react";
 import { Toaster } from "sonner";
 
@@ -12,11 +13,18 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const queryClient = getQueryClient();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <QueryErrorBoundary>
-        <Toaster position="bottom-right" duration={3000} richColors />
-        {children}
-      </QueryErrorBoundary>
-    </QueryClientProvider>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+      <QueryClientProvider client={queryClient}>
+        <QueryErrorBoundary>
+          <Toaster position="bottom-right" duration={3000} richColors />
+          {children}
+        </QueryErrorBoundary>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

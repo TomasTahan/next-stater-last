@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Suspense } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 async function DashboardButton() {
   const supabase = await createClient();
@@ -73,6 +74,7 @@ export default function Home() {
           >
             Documentation
           </a>
+          <ThemeToggle />
         </div>
       </main>
     </div>
