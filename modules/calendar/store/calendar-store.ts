@@ -7,13 +7,18 @@ import {
   addDays,
   getDay,
 } from "date-fns";
-import { Event, events, addEvent as addEventToStore } from "@/modules/calendar/mock-data/events";
+import {
+  Event,
+  events,
+  addEvent as addEventToStore,
+} from "@/modules/calendar/mock-data/events";
 
 interface CalendarState {
   currentWeekStart: Date;
   searchQuery: string;
   eventTypeFilter: "all" | "with-meeting" | "without-meeting";
   participantsFilter: "all" | "with-participants" | "without-participants";
+  scrollToCurrentTimeTrigger: number;
   goToNextWeek: () => void;
   goToPreviousWeek: () => void;
   goToToday: () => void;
@@ -67,6 +72,7 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
   searchQuery: "",
   eventTypeFilter: "all",
   participantsFilter: "all",
+  scrollToCurrentTimeTrigger: 0,
 
   goToNextWeek: () =>
     set((state) => ({
@@ -79,9 +85,10 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
     })),
 
   goToToday: () =>
-    set({
+    set((state) => ({
       currentWeekStart: startOfWeek(new Date(), { weekStartsOn: 1 }),
-    }),
+      scrollToCurrentTimeTrigger: state.scrollToCurrentTimeTrigger + 1,
+    })),
 
   goToDate: (date: Date) =>
     set({

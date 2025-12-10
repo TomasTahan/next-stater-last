@@ -21,6 +21,7 @@ import {
   IconSettings,
   IconTicket,
   IconUsers,
+  IconCalendar,
 } from "@tabler/icons-react";
 
 import { NavDocuments } from "@/components/sidebar/nav-documents";
@@ -38,117 +39,117 @@ import {
 } from "@/components/ui/sidebar";
 
 const navMainData = [
-    {
-      title: "Dashboard",
-      url: "/dashboard",
-      icon: IconDashboard,
-    },
-    {
-      title: "Propiedades",
-      url: "/propiedades",
-      icon: IconBuilding,
-    },
-    {
-      title: "Contactos",
-      url: "/contactos",
-      icon: IconUsers,
-    },
-    {
-      title: "Vouchers",
-      url: "/vouchers",
-      icon: IconTicket,
-    },
-    {
-      title: "Configuración",
-      url: "/configuracion",
-      icon: IconSettings,
-    },
-  ];
+  {
+    title: "Dashboard",
+    url: "/dashboard",
+    icon: IconDashboard,
+  },
+  {
+    title: "Calendario",
+    url: "/calendario",
+    icon: IconCalendar,
+  },
+  {
+    title: "Contactos",
+    url: "/contactos",
+    icon: IconUsers,
+  },
+  {
+    title: "Vouchers",
+    url: "/vouchers",
+    icon: IconTicket,
+  },
+  {
+    title: "Configuración",
+    url: "/configuracion",
+    icon: IconSettings,
+  },
+];
 
 const navClouds = [
-    {
-      title: "Capture",
-      icon: IconCamera,
-      isActive: true,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Proposal",
-      icon: IconFileDescription,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Prompts",
-      icon: IconFileAi,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-  ];
+  {
+    title: "Capture",
+    icon: IconCamera,
+    isActive: true,
+    url: "#",
+    items: [
+      {
+        title: "Active Proposals",
+        url: "#",
+      },
+      {
+        title: "Archived",
+        url: "#",
+      },
+    ],
+  },
+  {
+    title: "Proposal",
+    icon: IconFileDescription,
+    url: "#",
+    items: [
+      {
+        title: "Active Proposals",
+        url: "#",
+      },
+      {
+        title: "Archived",
+        url: "#",
+      },
+    ],
+  },
+  {
+    title: "Prompts",
+    icon: IconFileAi,
+    url: "#",
+    items: [
+      {
+        title: "Active Proposals",
+        url: "#",
+      },
+      {
+        title: "Archived",
+        url: "#",
+      },
+    ],
+  },
+];
 
 const navSecondary = [
-    {
-      title: "Settings",
-      url: "#",
-      icon: IconSettings,
-    },
-    {
-      title: "Get Help",
-      url: "#",
-      icon: IconHelp,
-    },
-    {
-      title: "Search",
-      url: "#",
-      icon: IconSearch,
-    },
-  ];
+  {
+    title: "Settings",
+    url: "#",
+    icon: IconSettings,
+  },
+  {
+    title: "Get Help",
+    url: "#",
+    icon: IconHelp,
+  },
+  {
+    title: "Search",
+    url: "#",
+    icon: IconSearch,
+  },
+];
 
 const documents = [
-    {
-      name: "Data Library",
-      url: "#",
-      icon: IconDatabase,
-    },
-    {
-      name: "Reports",
-      url: "#",
-      icon: IconReport,
-    },
-    {
-      name: "Word Assistant",
-      url: "#",
-      icon: IconFileWord,
-    },
-  ];
+  {
+    name: "Data Library",
+    url: "#",
+    icon: IconDatabase,
+  },
+  {
+    name: "Reports",
+    url: "#",
+    icon: IconReport,
+  },
+  {
+    name: "Word Assistant",
+    url: "#",
+    icon: IconFileWord,
+  },
+];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [user, setUser] = useState<{
@@ -162,7 +163,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const loadUser = async () => {
       try {
         const supabase = createClient();
-        const { data: { user: authUser } } = await supabase.auth.getUser();
+        const {
+          data: { user: authUser },
+        } = await supabase.auth.getUser();
 
         if (authUser) {
           setUser({
@@ -188,31 +191,31 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   if (loading || !user) {
     return (
-    <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
-            >
-              <a href="#">
-                <IconInnerShadowTop className="!size-5" />
-                <span className="text-base font-semibold">Acme Inc.</span>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      <SidebarContent>
-        <NavMain items={navMainData} />
-        {/* <NavDocuments items={documents} /> */}
-        {/* <NavSecondary items={navSecondary} className="mt-auto" /> */}
-      </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={user} />
-      </SidebarFooter>
-    </Sidebar>
+      <Sidebar collapsible="icon" {...props}>
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                className="data-[slot=sidebar-menu-button]:!p-1.5"
+              >
+                <a href="#">
+                  <IconInnerShadowTop className="!size-5" />
+                  <span className="text-base font-semibold">Acme Inc.</span>
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+        <SidebarContent>
+          <NavMain items={navMainData} />
+          {/* <NavDocuments items={documents} /> */}
+          {/* <NavSecondary items={navSecondary} className="mt-auto" /> */}
+        </SidebarContent>
+        <SidebarFooter>
+          <NavUser user={user} />
+        </SidebarFooter>
+      </Sidebar>
     );
   }
 
