@@ -22,6 +22,7 @@ import {
   IconTicket,
   IconUsers,
   IconCalendar,
+  IconTax,
 } from "@tabler/icons-react";
 
 import { NavDocuments } from "@/components/sidebar/nav-documents";
@@ -50,9 +51,9 @@ const navMainData = [
     icon: IconCalendar,
   },
   {
-    title: "Contactos",
-    url: "/contactos",
-    icon: IconUsers,
+    title: "Thn Gastos",
+    url: "/thn-gastos",
+    icon: IconTax,
   },
   {
     title: "Vouchers",

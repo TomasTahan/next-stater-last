@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { useQueryClient, QueryKey } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
@@ -292,6 +292,34 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
   const supabase = createClient();
   const queryClient = useQueryClient();
 
+  // =====================================================================
+  // MEMOIZE SUBSCRIPTIONS to prevent infinite re-renders
+  // The subscriptions array is recreated on every render, so we need to
+  // create a stable reference based on the actual subscription values
+  // =====================================================================
+  const subscriptionsKey = useMemo(() => {
+    return JSON.stringify(
+      subscriptions.map((s) => ({
+        table: s.table,
+        schema: s.schema ?? "public",
+        event: s.event ?? "*",
+        filter: s.filter,
+        // Note: queryKey and callbacks can't be serialized, but they rarely change
+      }))
+    );
+  }, [subscriptions]);
+
+  // Store subscriptions in a ref to access the latest version without triggering re-renders
+  const subscriptionsRef = useRef(subscriptions);
+  subscriptionsRef.current = subscriptions;
+
+  // Store callbacks in refs to avoid stale closures
+  const onConnectionChangeRef = useRef(onConnectionChange);
+  onConnectionChangeRef.current = onConnectionChange;
+
+  const onRealtimeEventRef = useRef(onRealtimeEvent);
+  onRealtimeEventRef.current = onRealtimeEvent;
+
   // Refs for stable references and avoiding stale closures
   const channelRef = useRef<RealtimeChannel | null>(null);
   const statusRef = useRef<ConnectionStatus>(status);
@@ -320,8 +348,14 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
   );
 
   // Generate channel name from subscriptions if not provided
-  const resolvedChannelName =
-    channelName || `realtime-${subscriptions.map((s) => s.table).join("-")}`;
+  // Use subscriptionsRef to avoid recreating this on every render
+  const resolvedChannelName = useMemo(() => {
+    return (
+      channelName ||
+      `realtime-${subscriptionsRef.current.map((s) => s.table).join("-")}`
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [channelName, subscriptionsKey]);
 
   // Clear retry timeout
   const clearRetryTimeout = useCallback(() => {
@@ -347,8 +381,8 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
       // Update last heartbeat time (we received data, connection is alive)
       lastHeartbeatRef.current = Date.now();
 
-      // Call the general event callback
-      onRealtimeEvent?.(payload);
+      // Call the general event callback (use ref to avoid stale closure)
+      onRealtimeEventRef.current?.(payload);
 
       // Resolve the query key (can be static or dynamic)
       const queryKey =
@@ -371,7 +405,7 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
         );
       }
     },
-    [strategy, queryClient, onRealtimeEvent, log]
+    [strategy, queryClient, log]
   );
 
   // Cleanup channel
@@ -404,8 +438,8 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
 
     let channel = supabase.channel(resolvedChannelName);
 
-    // Add all subscriptions to the channel
-    for (const subscription of subscriptions) {
+    // Add all subscriptions to the channel (use ref for stable reference)
+    for (const subscription of subscriptionsRef.current) {
       const { table, schema = "public", event = "*", filter } = subscription;
 
       const subscriptionConfig: {
@@ -442,13 +476,23 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
         setStatus("connected");
         setRetryCount(0); // Reset retry count on successful connection
         lastHeartbeatRef.current = Date.now();
-        onConnectionChange?.(true);
+        onConnectionChangeRef.current?.(true);
 
         if (showNotifications) {
           toast.success(
             notificationMessages.connected ||
               "Conexión en tiempo real establecida"
           );
+        }
+
+        // Invalidate all queries on connection to sync any missed changes
+        log("Connection established, invalidating queries to sync...");
+        for (const subscription of subscriptionsRef.current) {
+          const queryKey =
+            typeof subscription.queryKey === "function"
+              ? subscription.queryKey({} as RealtimePayload<T>)
+              : subscription.queryKey;
+          queryClient.invalidateQueries({ queryKey });
         }
 
         // Start heartbeat monitoring
@@ -476,7 +520,7 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
         }
       } else if (subscriptionStatus === "CLOSED") {
         setStatus("disconnected");
-        onConnectionChange?.(false);
+        onConnectionChangeRef.current?.(false);
         clearHeartbeatInterval();
 
         if (showNotifications) {
@@ -487,7 +531,7 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
         }
       } else if (subscriptionStatus === "CHANNEL_ERROR") {
         setStatus("error");
-        onConnectionChange?.(false);
+        onConnectionChangeRef.current?.(false);
         clearHeartbeatInterval();
 
         if (showNotifications) {
@@ -505,14 +549,16 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
     });
 
     channelRef.current = channel;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     supabase,
     resolvedChannelName,
-    subscriptions,
+    subscriptionsKey, // Use stable key instead of subscriptions array
     handleRealtimeChange,
     showNotifications,
-    notificationMessages,
-    onConnectionChange,
+    notificationMessages.connected,
+    notificationMessages.disconnected,
+    notificationMessages.error,
     log,
     heartbeat.enabled,
     heartbeat.intervalMs,
@@ -622,7 +668,8 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
         } else {
           // Connection is good, just invalidate queries to sync state
           log("Connection good, invalidating queries to sync...");
-          for (const subscription of subscriptions) {
+          // Use ref for stable reference
+          for (const subscription of subscriptionsRef.current) {
             const queryKey =
               typeof subscription.queryKey === "function"
                 ? subscription.queryKey({} as RealtimePayload<T>)
@@ -648,12 +695,13 @@ export function useSupabaseRealtime<T extends Record<string, unknown>>(
         );
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     setupRealtimeConnection,
     cleanupChannel,
     clearRetryTimeout,
     reconnectOnFocus,
-    subscriptions,
+    subscriptionsKey, // Use stable key instead of subscriptions array
     queryClient,
     log,
   ]);
